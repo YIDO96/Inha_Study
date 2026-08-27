@@ -42,6 +42,12 @@
 *.VC.opendb
 .vsconfig
 
+# Rider & IDE User Specific Settings
+.idea/
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+
 # Precompiled Assets
 SourceArt/**/*.png
 SourceArt/**/*.tga
@@ -73,3 +79,12 @@ Plugins/**/Intermediate/*
 
 # Cache files for the editor to use
 DerivedDataCache/*
+
+
+# Claude Code / AI Tool Caches
+.claude/cache/
+.claude/index/
+
+# OS / Misc Junk Files
+.DS_Store
+Thumbs.db
