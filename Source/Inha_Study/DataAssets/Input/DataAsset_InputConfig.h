@@ -9,6 +9,8 @@
 
 class UInputAction;
 class UInputMappingContext;
+class UGameplayAbility;
+
 
 USTRUCT(BlueprintType)
 struct FISInputActionConfig
@@ -23,6 +25,21 @@ public:
 	UInputAction* InputAction;
 };
 
+USTRUCT(BlueprintType)
+struct FISAbilityInputActionConfig
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, meta = (Categories = "InputTag"))
+	FGameplayTag InputTag;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	UInputAction* InputAction;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	TSubclassOf<UGameplayAbility> AbilityClass;
+};
 
 
 UCLASS()
@@ -33,7 +50,7 @@ class INHA_STUDY_API UDataAsset_InputConfig : public UDataAsset
 public:
 	UInputAction* FindNativeInputActionByTag(const FGameplayTag& InInputTag) const;
 
-
+	UInputAction* FindAbilityInputActionByTag(const FGameplayTag& InInputTag) const;
 
 public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
@@ -42,5 +59,8 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, meta = (TitleProperty = "InputTag"))
 	TArray<FISInputActionConfig> NativeInputActions;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, meta = (TitleProperty = "InputTag"))
+	TArray<FISAbilityInputActionConfig> AbilityInputActions;
 
 };

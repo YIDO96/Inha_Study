@@ -9,6 +9,8 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 
+#include "AbilitySystemComponent.h"
+
 #include "EnhancedInputSubsystems.h"
 #include "EnhancedInputComponent.h"
 #include "InputActionValue.h"
@@ -16,12 +18,18 @@
 #include "DataAsset_InputConfig.h"
 #include "ISGameplayTags.h"
 
+#include "ISWeaponComponent.h"
+#include "ISPlayerState.h"
+
+
 
 // Sets default values
 AISCharacter::AISCharacter()
 {
  	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
+
+	ASC = nullptr;
 
 	GetCapsuleComponent()->InitCapsuleSize(42.f, 96.f);
 
@@ -49,6 +57,35 @@ AISCharacter::AISCharacter()
 	{
 		GetMesh()->SetSkeletalMesh(TempMesh.Object);
 		GetMesh()->SetRelativeLocationAndRotation(FVector(0, 0, -90), FRotator(0, -90, 0));
+	}
+
+
+	WeaponComponent = CreateDefaultSubobject<UISWeaponComponent>(TEXT("WeaponComponent"));
+}
+
+UAbilitySystemComponent* AISCharacter::GetAbilitySystemComponent() const
+{
+	return ASC;
+}
+
+void AISCharacter::PossessedBy(AController* NewContoller)
+{
+	Super::PossessedBy(NewContoller);
+
+	AISPlayerState* ps = GetPlayerState<AISPlayerState>();
+	if (ps)
+	{
+		ASC = ps->GetAbilitySystemComponent();
+		ASC->InitAbilityActorInfo(ps, this); // Owner를 PlayerState로, Avatar를 Character로 설정
+
+		for (const FISAbilityInputActionConfig& Entry : InputConfigDataAsset->AbilityInputActions)
+		{
+			FGameplayAbilitySpec spec(Entry.AbilityClass);
+			spec.GetDynamicSpecSourceTags().AddTag(Entry.InputTag);
+			ASC->GiveAbility(spec);
+		}
+
+		SetupGASInputComponent(); // 서버와 클라 분리 호출
 	}
 }
 
@@ -95,7 +132,62 @@ void AISCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompone
 
 	ISInputComponent->BindNativeInputAction(InputConfigDataAsset, ISGameplayTag::InputTag_Move, ETriggerEvent::Triggered, this, &AISCharacter::Input_Move);
 	ISInputComponent->BindNativeInputAction(InputConfigDataAsset, ISGameplayTag::InputTag_Look, ETriggerEvent::Triggered, this, &AISCharacter::Input_Look);
-	ISInputComponent->BindNativeInputAction(InputConfigDataAsset, ISGameplayTag::InputTag_Jump, ETriggerEvent::Started, this, &ACharacter::Jump);
+	//ISInputComponent->BindNativeInputAction(InputConfigDataAsset, ISGameplayTag::InputTag_Jump, ETriggerEvent::Started, this, &ACharacter::Jump);
+
+	//ISInputComponent->BindNativeInputAction(InputConfigDataAsset, ISGameplayTag::InputTag_Move, ETriggerEvent::Triggered, this, &AISCharacter::GASInputPressed, 0);
+	//ISInputComponent->BindNativeInputAction(InputConfigDataAsset, ISGameplayTag::InputTag_Look, ETriggerEvent::Triggered, this, &AISCharacter::GASInputPressed, 1);
+	//ISInputComponent->BindGASInputAction(InputConfigDataAsset, ISGameplayTag::InputTag_Jump, ETriggerEvent::Started, this, &AISCharacter::GASInputPressed, 2);
+	SetupGASInputComponent(); // 서버와클라 분리해서 호출되도록 설정
+}
+
+void AISCharacter::SetupGASInputComponent()
+{
+	if (IsValid(ASC) && IsValid(InputComponent))
+	{
+		UISInputComponent* ISInputComponent = CastChecked<UISInputComponent>(InputComponent);
+
+		ISInputComponent->BindGASInputAction(InputConfigDataAsset, ISGameplayTag::InputTag_Jump, ETriggerEvent::Triggered, this, &AISCharacter::GASInputPressed);
+		ISInputComponent->BindGASInputAction(InputConfigDataAsset, ISGameplayTag::InputTag_Jump, ETriggerEvent::Completed, this, &AISCharacter::GASInputReleased);
+	}
+}
+
+void AISCharacter::GASInputPressed(FGameplayTag InInputTag)
+{
+	for (FGameplayAbilitySpec& spec : ASC->GetActivatableAbilities())
+	{
+		if (spec.GetDynamicSpecSourceTags().HasTagExact(InInputTag))
+		{
+			spec.InputPressed = true;
+
+			if (spec.IsActive())
+			{
+				ASC->AbilitySpecInputPressed(spec);
+			}
+			else
+			{
+				ASC->TryActivateAbility(spec.Handle);
+			}
+
+			break;
+		}
+	}
+}
+
+void AISCharacter::GASInputReleased(FGameplayTag InInputTag)
+{
+	for (FGameplayAbilitySpec& spec : ASC->GetActivatableAbilities())
+	{
+		if (spec.GetDynamicSpecSourceTags().HasTagExact(InInputTag))
+		{
+			spec.InputPressed = false;
+
+			if (spec.IsActive())
+			{
+				ASC->AbilitySpecInputReleased(spec);
+			}
+			break;
+		}
+	}
 }
 
 void AISCharacter::Input_Move(const FInputActionValue& InputActionValue)

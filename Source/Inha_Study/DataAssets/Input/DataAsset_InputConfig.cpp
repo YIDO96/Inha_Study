@@ -15,3 +15,15 @@ UInputAction* UDataAsset_InputConfig::FindNativeInputActionByTag(const FGameplay
 
 	return nullptr;
 }
+
+UInputAction* UDataAsset_InputConfig::FindAbilityInputActionByTag(const FGameplayTag& InInputTag) const
+{
+	for (const FISAbilityInputActionConfig& Entry : AbilityInputActions)
+	{
+		if (Entry.InputTag == InInputTag && Entry.InputAction)
+		{
+			return Entry.InputAction;
+		}
+	}
+	return nullptr;
+}

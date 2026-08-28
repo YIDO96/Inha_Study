@@ -63,13 +63,14 @@ This guide defines the mandatory rules and guidelines that Claude must follow wh
   * The first `#include` in a `.cpp` file must be the precompiled header (PCH) for that module or the primary class header.
 * **Build.cs Management:**
   * When referencing external modules or Engine modules (e.g., `UMG`, `EnhancedInput`, `AIModule`), instruct the user to add them to `PublicDependencyModuleNames` or `PrivateDependencyModuleNames` in `ProjectName.Build.cs`.
+  * **Gameplay Ability System (GAS) Dependencies:** Always ensure `"GameplayAbilities"`, `"GameplayTags"`, and `"GameplayTasks"` are present in `Build.cs` when working with GAS.
 * **Directory & File Organization:**
   * Keep class headers (`.h`) and implementations (`.cpp`) organized in appropriate subdirectories under `Public/` and `Private/` (or standard project module folders).
   * Never modify generated or build artifact files inside `Intermediate/`, `Saved/`, or `Binaries/` directories.
 
 ---
 
-## 4. Performance & Best Practices
+## 4. Performance, Best Practices & GAS Standards
 
 * **Logging:**
   * Do NOT use `std::cout`. Always use `UE_LOG(LogTemp, Warning, TEXT("..."))`.
@@ -84,6 +85,17 @@ This guide defines the mandatory rules and guidelines that Claude must follow wh
 * **Reuse Engine Features & Native APIs:**
   * **Prefer Native Engine Functions:** Before writing custom math, collision, or utility logic from scratch, always prioritize using existing Unreal Engine helper libraries and native functions (e.g., `UGameplayStatics`, `UKismetMathLibrary`, `UKismetSystemLibrary`, `FMath`, `FVector` built-in methods).
   * **Avoid Reinventing the Wheel:** If Unreal Engine provides a standard built-in function for a requested feature (e.g., line traces, distance checks, angle calculations, timer handling), use the engine's standard implementation rather than implementing custom algorithms.
+* **Gameplay Ability System (GAS) Guidelines:**
+  * **Core Setup:** Actors using GAS must implement `IAbilitySystemInterface` and override `GetAbilitySystemComponent()`.
+  * **Attribute Set Macros:** Always use `GAMEPLAYATTRIBUTE_PROPERTY_GETTER`, `GAMEPLAYATTRIBUTE_VALUE_GETTER`, `GAMEPLAYATTRIBUTE_VALUE_SETTER`, and `GAMEPLAYATTRIBUTE_VALUE_INITTER` macros when declaring attributes in `UAttributeSet`.
+  * **Attribute Clamping:** Perform attribute value clamping inside `PreAttributeChange()` and `PostGameplayEffectExecute()`.
+  * **GAS Architecture:** Prefer writing core gameplay attributes, custom `UGameplayAbility` base classes, and `UGameplayEffectCalculation` classes in C++, while configuring specific ability parameters, montages, and effect values in Blueprints.
+* **Asset Referencing & Performance:**
+  * Avoid hardcoding direct asset paths using `FObjectFinder` inside constructors whenever possible.
+  * Prefer exposing `TSubclassOf<T>` or `TSoftObjectPtr<T>` as `UPROPERTY` members for asset assignment via the Unreal Editor.
+* **C++ vs Blueprint Responsibility:**
+  * Heavy calculations, core data structures, algorithms, GAS base logic, and networking logic MUST be written in C++.
+  * Visual effects, UI layouts (UMG), audio triggers, and animation graph transitions SHOULD be handled in Blueprints extending C++ base classes.
 
 ---
 
@@ -94,7 +106,7 @@ This guide defines the mandatory rules and guidelines that Claude must follow wh
      * When requested to create or implement a new feature, **DO NOT write, modify, or output full implementation code immediately**.
      * **DO NOT modify any project code files** until explicitly instructed to proceed.
      * First, provide a clean high-level implementation plan that includes:
-       * Relevant Unreal Engine native functions/classes/libraries (e.g., `UGameplayStatics`, `UKismetMathLibrary`, `FMath`) to be used.
+       * Relevant Unreal Engine / GAS native functions, classes, or structures (e.g., `UGameplayAbility`, `UAttributeSet`, `UGameplayEffect`, `FGameplayTag`) to be used.
        * A step-by-step architectural breakdown of how to achieve the goal.
   2. **Phase 2: Discussion & Refinement**
      * Wait for user feedback, clarification, or discussion regarding the proposed plan.
@@ -102,13 +114,13 @@ This guide defines the mandatory rules and guidelines that Claude must follow wh
      * Only generate C++ code (`.h` and `.cpp` together) or modify source files **AFTER the user explicitly gives approval to proceed** (e.g., "진행하자", "코드 작성해줘", "Proceed").
      * **Automatic Markdown Documentation:** Every time a feature request or task is approved and implemented, **CREATE or UPDATE a `.md` documentation file** (e.g., `Docs/FeatureName.md` or a dedicated feature log) summarizing:
        * Requested Feature & Objectives
-       * Utilized Unreal Engine APIs & Architecture Design
+       * Utilized Unreal Engine / GAS APIs & Architecture Design
        * Detailed Implementation Details & Key Changes
        * **Troubleshooting & Edge Cases:** Document encountered build/compilation issues, bug fixes, edge cases, performance considerations, and lessons learned during implementation.
 
 * **Code Output Format:**
   * When generating C++ code after confirmation, always review and present both the corresponding `.h` header file and `.cpp` implementation file together.
-  * In the event of a compilation error, prioritize checking for missing module dependencies in `Build.cs` or misplaced `.generated.h` includes as the primary root causes.
+  * In the event of a compilation error, prioritize checking for missing module dependencies in `Build.cs` (e.g., GAS modules) or misplaced `.generated.h` includes as the primary root causes.
 
 ---
 
@@ -120,4 +132,4 @@ This guide defines the mandatory rules and guidelines that Claude must follow wh
 
 * **Project Scope Focus:**
   * Restrict all file searches and code analysis strictly to user project C++ code inside the project root `Source/` folder.
-  * If the API or signature of an Unreal Engine class (e.g., `AActor`, `UCharacterMovementComponent`) is uncertain, rely on **internal pre-trained knowledge** or prompt the user for clarification instead of searching engine source files.
+  * If the API or signature of an Unreal Engine class (e.g., `UAbilitySystemComponent`, `UGameplayAbility`) is uncertain, rely on **internal pre-trained knowledge** or prompt the user for clarification instead of searching engine source files.
