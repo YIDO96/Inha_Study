@@ -1,6 +1,7 @@
-// Copyright Epic Games, Inc. All Rights Reserved.
+﻿// Copyright Epic Games, Inc. All Rights Reserved.
 
 using UnrealBuildTool;
+using System.IO;
 
 public class Inha_Study : ModuleRules
 {
@@ -8,9 +9,27 @@ public class Inha_Study : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 	
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput" });
+		PublicDependencyModuleNames.AddRange(new string[] { 
+			"Core", 
+			"CoreUObject", 
+			"Engine", 
+			"InputCore", "EnhancedInput",
+			"GameplayTags"});
 
 		PrivateDependencyModuleNames.AddRange(new string[] {  });
+
+		PublicIncludePaths.AddRange(new string[]
+		{
+            Path.Combine(ModuleDirectory, "Debugs"),
+            Path.Combine(ModuleDirectory, "Character"),
+            Path.Combine(ModuleDirectory, "Tags"),
+            Path.Combine(ModuleDirectory, "GameMode"),
+            Path.Combine(ModuleDirectory, "Controllers"),
+            Path.Combine(ModuleDirectory, "DataAssets"),
+            Path.Combine(ModuleDirectory, "DataAssets/Input"),
+            Path.Combine(ModuleDirectory, "Components"),
+            Path.Combine(ModuleDirectory, "Components/Input")
+		});
 
 		// Uncomment if you are using Slate UI
 		// PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore" });

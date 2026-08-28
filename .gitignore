@@ -52,6 +52,9 @@
 SourceArt/**/*.png
 SourceArt/**/*.tga
 
+# Ignore entire Content directory
+Content/*
+
 # Binary Files
 Binaries/*
 Plugins/**/Binaries/*
@@ -80,6 +83,8 @@ Plugins/**/Intermediate/*
 # Cache files for the editor to use
 DerivedDataCache/*
 
+# Utility Scripts
+convert_utf8.py
 
 # Claude Code / AI Tool Caches
 .claude/cache/
