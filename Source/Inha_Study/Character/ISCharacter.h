@@ -32,12 +32,12 @@ public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
-	// Called to bind functionality to input
-	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+	
 
 
-protected:
+
 #pragma region ASC
+protected:
 	UPROPERTY(EditAnywhere, Category = GAS)
 	TObjectPtr<class UAbilitySystemComponent> ASC;
 
@@ -47,8 +47,9 @@ protected:
 
 #pragma endregion
 
-private:
+
 #pragma region Components
+private:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Caremra", meta = (AllowPrivateAccess = "true"))
 	USpringArmComponent* CameraBoom;
 
@@ -58,12 +59,24 @@ private:
 	UPROPERTY(EditAnywhere)
 	TObjectPtr<class UISWeaponComponent> WeaponComponent;
 
+
+
+public:
+	UFUNCTION(BlueprintCallable, Category = "Weapon")
+	FORCEINLINE UISWeaponComponent* GetWeaponComponent() const { return WeaponComponent; }
+
+
 #pragma endregion
 
 #pragma region Inputs
+private:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "CharacterData", meta = (AllowPrivateAccess = "true"))
 	UDataAsset_InputConfig* InputConfigDataAsset;
 
+public:
+	// Called to bind functionality to input
+	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+private:
 	void Input_Move(const FInputActionValue& InputActionValue);
 	void Input_Look(const FInputActionValue& InputActionValue);
 #pragma endregion

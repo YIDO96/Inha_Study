@@ -16,5 +16,5 @@ class INHA_STUDY_API AISWeapon_Rifle : public AISWeaponBase
 
 public:
 	AISWeapon_Rifle();
-	virtual void Fire_Implementation() override;
+	virtual void Attack_Implementation() override;
 };

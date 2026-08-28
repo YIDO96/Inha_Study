@@ -30,7 +30,9 @@ public:
 
 	void EquipWeapon(TSubclassOf<AISWeaponBase> WeaponClass, FName SocketName);
 	void UnEquipWeapon(TSubclassOf<AISWeaponBase> WeaponClassToUnEquip);
-	void Fire();
+
+	UFUNCTION(BlueprintCallable, Category = "Weapon")
+	void Attack();
 private:
 	TObjectPtr<AISCharacter> OwnerCharacter;
 

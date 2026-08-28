@@ -27,4 +27,7 @@ public:
 protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Weapon")
 	TObjectPtr<class USkeletalMeshComponent> WeaponMesh;
+
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<class AISWeaponBulletBase> BulletClass;
 };

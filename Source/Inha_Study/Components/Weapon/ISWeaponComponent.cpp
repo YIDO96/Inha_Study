@@ -48,7 +48,7 @@ void UISWeaponComponent::EquipWeapon(TSubclassOf<AISWeaponBase> WeaponClass, FNa
 
 	if (CurrentWeapon)
 	{
-		UnEquipWeapon(WeaponClass);
+		UnEquipWeapon(CurrentWeapon.GetClass());
 	}
 
 	FActorSpawnParameters SpawnParams;
@@ -56,12 +56,18 @@ void UISWeaponComponent::EquipWeapon(TSubclassOf<AISWeaponBase> WeaponClass, FNa
 	SpawnParams.Instigator = OwnerCharacter;
 
 	AISWeaponBase* NewWeapon = GetWorld()->SpawnActor<AISWeaponBase>(WeaponClass, SpawnParams);
+	if (!NewWeapon) return;
 
-	if (NewWeapon)
-	{
-		NewWeapon->AttachToComponent(OwnerCharacter->GetMesh(), FAttachmentTransformRules::SnapToTargetIncludingScale, SocketName);
-		CurrentWeapon = NewWeapon;
-	}
+	CurrentWeapon = NewWeapon;
+
+	CurrentWeapon->AttachToComponent(OwnerCharacter->GetMesh(), FAttachmentTransformRules::SnapToTargetNotIncludingScale, SocketName);
+
+
+	//if (NewWeapon)
+	//{
+	//	NewWeapon->AttachToComponent(OwnerCharacter->GetMesh(), FAttachmentTransformRules::SnapToTargetIncludingScale, SocketName);
+	//	CurrentWeapon = NewWeapon;
+	//}
 }
 
 void UISWeaponComponent::UnEquipWeapon(TSubclassOf<AISWeaponBase> WeaponClassToUnEquip)
@@ -81,11 +87,11 @@ void UISWeaponComponent::UnEquipWeapon(TSubclassOf<AISWeaponBase> WeaponClassToU
 	CurrentWeapon = nullptr;
 }
 
-void UISWeaponComponent::Fire()
+void UISWeaponComponent::Attack()
 {
 	if (CurrentWeapon)
 	{
-		IISWeaponInterface::Execute_Fire(CurrentWeapon);
+		IISWeaponInterface::Execute_Attack(CurrentWeapon);
 	}
 }
 

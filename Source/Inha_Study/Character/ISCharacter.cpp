@@ -2,6 +2,7 @@
 
 
 #include "ISCharacter.h"
+#include "DebugHelper.h"
 
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -148,11 +149,16 @@ void AISCharacter::SetupGASInputComponent()
 
 		ISInputComponent->BindGASInputAction(InputConfigDataAsset, ISGameplayTag::InputTag_Jump, ETriggerEvent::Triggered, this, &AISCharacter::GASInputPressed);
 		ISInputComponent->BindGASInputAction(InputConfigDataAsset, ISGameplayTag::InputTag_Jump, ETriggerEvent::Completed, this, &AISCharacter::GASInputReleased);
+
+		ISInputComponent->BindGASInputAction(InputConfigDataAsset, ISGameplayTag::InputTag_Attack, ETriggerEvent::Triggered, this, &AISCharacter::GASInputPressed);
+		ISInputComponent->BindGASInputAction(InputConfigDataAsset, ISGameplayTag::InputTag_Attack, ETriggerEvent::Completed, this, &AISCharacter::GASInputReleased);
 	}
 }
 
 void AISCharacter::GASInputPressed(FGameplayTag InInputTag)
 {
+	LOG_DEBUG("GASInputPressed: %s", *InInputTag.ToString());
+
 	for (FGameplayAbilitySpec& spec : ASC->GetActivatableAbilities())
 	{
 		if (spec.GetDynamicSpecSourceTags().HasTagExact(InInputTag))
@@ -179,6 +185,8 @@ void AISCharacter::GASInputReleased(FGameplayTag InInputTag)
 	{
 		if (spec.GetDynamicSpecSourceTags().HasTagExact(InInputTag))
 		{
+			LOG_DEBUG("Found matching spec, IsActive=%d", spec.IsActive());
+
 			spec.InputPressed = false;
 
 			if (spec.IsActive())

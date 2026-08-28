@@ -38,7 +38,10 @@ public class Inha_Study : ModuleRules
             Path.Combine(ModuleDirectory, "Components/Weapon"),
 
             Path.Combine(ModuleDirectory, "Weapons"),
-            Path.Combine(ModuleDirectory, "Weapons/Rifle")
+            Path.Combine(ModuleDirectory, "Weapons/Rifle"),
+
+            Path.Combine(ModuleDirectory, "GameAbilitySystem"),
+            Path.Combine(ModuleDirectory, "GameAbilitySystem/GameAbility"),
 		});
 
 		// Uncomment if you are using Slate UI

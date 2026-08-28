@@ -23,5 +23,5 @@ class INHA_STUDY_API IISWeaponInterface
 	// Add interface functions to this class. This is the class that will be inherited to implement this interface.
 public:
 	UFUNCTION(BlueprintNativeEvent, Category = "Weapon")
-	void Fire();
+	void Attack();
 };
