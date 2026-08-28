@@ -4,16 +4,16 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "ISRifle.generated.h"
+#include "ISWeaponInterface.h"
+#include "ISWeaponBase.generated.h"
 
 UCLASS()
-class INHA_STUDY_API AISRifle : public AActor
+class INHA_STUDY_API AISWeaponBase : public AActor, public IISWeaponInterface
 {
 	GENERATED_BODY()
-	
 public:	
 	// Sets default values for this actor's properties
-	AISRifle();
+	AISWeaponBase();
 
 protected:
 	// Called when the game starts or when spawned
@@ -23,4 +23,8 @@ public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 
+
+protected:
+	UPROPERTY(EditDefaultsOnly, Category = "Weapon")
+	TObjectPtr<class USkeletalMeshComponent> WeaponMesh;
 };

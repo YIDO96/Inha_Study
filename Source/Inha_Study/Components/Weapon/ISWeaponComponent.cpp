@@ -3,6 +3,10 @@
 
 #include "ISWeaponComponent.h"
 
+#include "ISCharacter.h" 
+#include "ISWeaponBase.h"
+#include "ISWeaponInterface.h"
+
 // Sets default values for this component's properties
 UISWeaponComponent::UISWeaponComponent()
 {
@@ -11,6 +15,7 @@ UISWeaponComponent::UISWeaponComponent()
 	PrimaryComponentTick.bCanEverTick = true;
 
 	// ...
+
 }
 
 
@@ -21,6 +26,9 @@ void UISWeaponComponent::BeginPlay()
 
 	// ...
 	
+	OwnerCharacter = CastChecked<AISCharacter>(GetOwner());
+
+	EquipWeapon(DefaultWeaponClass, WeaponSocketName); // ½º½º·Î ÀåÂø
 }
 
 
@@ -30,5 +38,54 @@ void UISWeaponComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
 	// ...
+}
+
+void UISWeaponComponent::EquipWeapon(TSubclassOf<AISWeaponBase> WeaponClass, FName SocketName)
+{
+	if (not WeaponClass) return;
+
+	if (not OwnerCharacter) return;
+
+	if (CurrentWeapon)
+	{
+		UnEquipWeapon(WeaponClass);
+	}
+
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.Owner = OwnerCharacter;
+	SpawnParams.Instigator = OwnerCharacter;
+
+	AISWeaponBase* NewWeapon = GetWorld()->SpawnActor<AISWeaponBase>(WeaponClass, SpawnParams);
+
+	if (NewWeapon)
+	{
+		NewWeapon->AttachToComponent(OwnerCharacter->GetMesh(), FAttachmentTransformRules::SnapToTargetIncludingScale, SocketName);
+		CurrentWeapon = NewWeapon;
+	}
+}
+
+void UISWeaponComponent::UnEquipWeapon(TSubclassOf<AISWeaponBase> WeaponClassToUnEquip)
+{
+	if (not WeaponClassToUnEquip || not CurrentWeapon) return;
+
+	if (not CurrentWeapon->IsA(WeaponClassToUnEquip)) return;
+
+	UAbilitySystemComponent* ASC = OwnerCharacter->GetAbilitySystemComponent();
+
+	if (ASC)
+	{
+
+	}
+
+	CurrentWeapon->Destroy();
+	CurrentWeapon = nullptr;
+}
+
+void UISWeaponComponent::Fire()
+{
+	if (CurrentWeapon)
+	{
+		IISWeaponInterface::Execute_Fire(CurrentWeapon);
+	}
 }
 

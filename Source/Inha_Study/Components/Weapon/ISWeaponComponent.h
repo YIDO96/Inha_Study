@@ -7,6 +7,9 @@
 #include "ISWeaponComponent.generated.h"
 
 
+class AISWeaponBase;
+class AISCharacter;
+
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class INHA_STUDY_API UISWeaponComponent : public UActorComponent
 {
@@ -24,10 +27,19 @@ public:
 	// Called every frame
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
-	
 
-
+	void EquipWeapon(TSubclassOf<AISWeaponBase> WeaponClass, FName SocketName);
+	void UnEquipWeapon(TSubclassOf<AISWeaponBase> WeaponClassToUnEquip);
+	void Fire();
 private:
-	UPROPERTY(EditAnywhere, Category = "AMy", meta = (AllowPrivateAccess = "true"))
-	TObjectPtr<class UStaticMeshComponent> WeaponStaticMesh;
+	TObjectPtr<AISCharacter> OwnerCharacter;
+
+	UPROPERTY(EditAnywhere, Category = "Weapon")
+	TObjectPtr<AISWeaponBase> CurrentWeapon;
+
+	UPROPERTY(EditAnywhere, Category = "Weapon")
+	TSubclassOf<AISWeaponBase> DefaultWeaponClass;
+
+	UPROPERTY(EditAnywhere, Category = "Weapon")
+	FName WeaponSocketName;
 };

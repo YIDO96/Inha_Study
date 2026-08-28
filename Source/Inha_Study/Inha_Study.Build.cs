@@ -30,7 +30,7 @@ public class Inha_Study : ModuleRules
             Path.Combine(ModuleDirectory, "DataAssets"),
             Path.Combine(ModuleDirectory, "DataAssets/Input"),
 
-            Path.Combine(ModuleDirectory, "Interfaces/Weapon"),
+            Path.Combine(ModuleDirectory, "Interfaces"),
 
             Path.Combine(ModuleDirectory, "Components"),
             Path.Combine(ModuleDirectory, "Components"),
