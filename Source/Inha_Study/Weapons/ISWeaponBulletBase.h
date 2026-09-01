@@ -45,6 +45,9 @@ private:
 	UPROPERTY(EditAnywhere, Category = "Bullet")
 	float InitialSpeed = 5000.f;
 
+	// Hit/Overlap이 같은 프레임에 겹쳐 들어오는 경우를 대비한 중복 처리 방지 플래그
+	bool bHasHit = false;
+
 #pragma endregion
 
 #pragma region Event
@@ -53,6 +56,14 @@ public:
 	UFUNCTION()
 	void OnBulletHit(UPrimitiveComponent* HitComp, AActor* OtherActor, 
 		UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit);
+
+	UFUNCTION()
+	void OnBulletBeginOverlap(UPrimitiveComponent* OverlappedComponent,
+		AActor* OtherActor,
+		UPrimitiveComponent* OtherComp,
+		int32 OtherBodyIndex,
+		bool bFromSweep,
+		const FHitResult& SweepResult);
 
 #pragma endregion
 };

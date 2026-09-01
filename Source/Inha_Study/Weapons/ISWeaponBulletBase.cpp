@@ -6,6 +6,7 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/BoxComponent.h"
 #include "GameFramework/ProjectileMovementComponent.h"
+#include "Kismet/GameplayStatics.h"
 
 
 // Sets default values
@@ -16,10 +17,11 @@ AISWeaponBulletBase::AISWeaponBulletBase()
 
 	Collision = CreateDefaultSubobject<UBoxComponent>(TEXT("Collision"));
 	SetRootComponent(Collision);
-	Collision->SetCollisionProfileName(TEXT("Projectile"));
+	Collision->SetCollisionProfileName(TEXT("Bullet"));
 	Collision->SetBoxExtent(FVector(2.5f, 0.55f, 0.55f));
 
 	Collision->OnComponentHit.AddDynamic(this, &AISWeaponBulletBase::OnBulletHit);
+	Collision->OnComponentBeginOverlap.AddDynamic(this, &AISWeaponBulletBase::OnBulletBeginOverlap);
 
 	StaticMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Mesh"));
 	StaticMesh->SetupAttachment(Collision);
@@ -35,10 +37,10 @@ AISWeaponBulletBase::AISWeaponBulletBase()
 	MovementComponent = CreateDefaultSubobject<UProjectileMovementComponent>(TEXT("MoveMentComponent"));
 	MovementComponent->SetUpdatedComponent(Collision);
 
-	MovementComponent->InitialSpeed = InitialSpeed;		// ÃÊ±â ¼Óµµ
-	MovementComponent->MaxSpeed = InitialSpeed;			// ÃÖ´ë ¼Óµµ
-	MovementComponent->bShouldBounce = true;	// ¹İµ¿ ¿©ºÎ
-	MovementComponent->Bounciness = 0.3f;		// ¹İµ¿
+	MovementComponent->InitialSpeed = InitialSpeed;		// ï¿½Ê±ï¿½ ï¿½Óµï¿½
+	MovementComponent->MaxSpeed = InitialSpeed;			// ï¿½Ö´ï¿½ ï¿½Óµï¿½
+	MovementComponent->bShouldBounce = true;	// ï¿½İµï¿½ ï¿½ï¿½ï¿½ï¿½
+	MovementComponent->Bounciness = 0.3f;		// ï¿½İµï¿½
 	InitialLifeSpan = 3.0f;
 }
 
@@ -49,20 +51,13 @@ void AISWeaponBulletBase::BeginPlay()
 	
 	if (Collision)
 	{
-		// Ä³¸¯ÅÍ(Pawn) ¹Ğ¸²/¶³¸² ¹æÁö
-		Collision->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
-
-		// Ä«¸Ş¶ó Æ¢±è/ÁÜÀÎ ¹ö±× ¹æÁö (Ä«¸Ş¶ó Ãæµ¹ ¹«½Ã)
-		Collision->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
-
-		// TPS ½ºÇÁ¸µ¾Ï Àü¿ë Ãæµ¹ Ã¤³ÎÀÌ ÀÖ´Ù¸é ÀÌ°Íµµ ¹«½Ã
-		Collision->SetCollisionResponseToChannel(ECC_Visibility, ECR_Ignore);
+		// Pawn/Camera/Visibility ì‘ë‹µì€ "Bullet" ì½œë¦¬ì „ í”„ë¡œí•„ì—ì„œ ì´ë¯¸ ì •ì˜ë˜ì–´ ìˆì–´ ë³„ë„ ì˜¤ë²„ë¼ì´ë“œ ì œê±°
 
 		if (AActor* MyOwner = GetOwner())
 		{
 			Collision->IgnoreActorWhenMoving(MyOwner, true);
 
-			// OwnerÀÇ RootComponentµµ ¸í½ÃÀû ¿¹¿Ü Ã³¸®
+			// Ownerï¿½ï¿½ RootComponentï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Ã³ï¿½ï¿½
 			if (UPrimitiveComponent* OwnerRoot = Cast<UPrimitiveComponent>(MyOwner->GetRootComponent()))
 			{
 				Collision->IgnoreComponentWhenMoving(OwnerRoot, true);
@@ -81,6 +76,33 @@ void AISWeaponBulletBase::Tick(float DeltaTime)
 
 void AISWeaponBulletBase::OnBulletHit(UPrimitiveComponent* HitComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 {
-	// Ãæµ¹ ½Ã ·ÎÁ÷
+	// ë²½ ë“± ì›”ë“œ ì§€ì˜¤ë©”íŠ¸ë¦¬ì— ë§‰íŒ ê²½ìš° (Bullet í”„ë¡œí•„ìƒ WorldStatic/WorldDynamic = Block)
+	if (bHasHit)
+	{
+		return;
+	}
+	bHasHit = true;
+
+	Destroy();
+}
+
+void AISWeaponBulletBase::OnBulletBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+{
+	// Player/EnemyëŠ” Bullet í”„ë¡œí•„ìƒ Overlapìœ¼ë¡œ ì„¤ì •ë˜ì–´ ìˆì–´ ì—¬ê¸°ì„œ í”¼ê²© íŒì •
+	if (bHasHit)
+	{
+		return;
+	}
+
+	if (!IsValid(OtherActor) || OtherActor == this || OtherActor == GetOwner())
+	{
+		return;
+	}
+
+	bHasHit = true;
+
+	UGameplayStatics::ApplyDamage(OtherActor, Damage, GetInstigatorController(), this, nullptr);
+
+	Destroy();
 }
 

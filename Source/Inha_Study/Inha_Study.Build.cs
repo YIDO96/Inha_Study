@@ -27,6 +27,8 @@ public class Inha_Study : ModuleRules
             Path.Combine(ModuleDirectory, "GameMode"),
             Path.Combine(ModuleDirectory, "Controllers"),
 
+            Path.Combine(ModuleDirectory, "Enemys"),
+
             Path.Combine(ModuleDirectory, "DataAssets"),
             Path.Combine(ModuleDirectory, "DataAssets/Input"),
 
@@ -36,6 +38,7 @@ public class Inha_Study : ModuleRules
             Path.Combine(ModuleDirectory, "Components"),
             Path.Combine(ModuleDirectory, "Components/Input"),
             Path.Combine(ModuleDirectory, "Components/Weapon"),
+            Path.Combine(ModuleDirectory, "Components/Enemy"),
 
             Path.Combine(ModuleDirectory, "Weapons"),
             Path.Combine(ModuleDirectory, "Weapons/Rifle"),

@@ -115,6 +115,11 @@ void AISCharacter::Tick(float DeltaTime)
 	}
 }
 
+void AISCharacter::SetWalkSpeed(float Speed)
+{
+	GetCharacterMovement()->MaxWalkSpeed = Speed;
+}
+
 // Called to bind functionality to input
 void AISCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
@@ -150,8 +155,11 @@ void AISCharacter::SetupGASInputComponent()
 		ISInputComponent->BindGASInputAction(InputConfigDataAsset, ISGameplayTag::InputTag_Jump, ETriggerEvent::Triggered, this, &AISCharacter::GASInputPressed);
 		ISInputComponent->BindGASInputAction(InputConfigDataAsset, ISGameplayTag::InputTag_Jump, ETriggerEvent::Completed, this, &AISCharacter::GASInputReleased);
 
-		ISInputComponent->BindGASInputAction(InputConfigDataAsset, ISGameplayTag::InputTag_Attack, ETriggerEvent::Triggered, this, &AISCharacter::GASInputPressed);
+		ISInputComponent->BindGASInputAction(InputConfigDataAsset, ISGameplayTag::InputTag_Attack, ETriggerEvent::Started, this, &AISCharacter::GASInputPressed);
 		ISInputComponent->BindGASInputAction(InputConfigDataAsset, ISGameplayTag::InputTag_Attack, ETriggerEvent::Completed, this, &AISCharacter::GASInputReleased);
+
+		ISInputComponent->BindGASInputAction(InputConfigDataAsset, ISGameplayTag::InputTag_Run, ETriggerEvent::Triggered, this, &AISCharacter::GASInputPressed);
+		ISInputComponent->BindGASInputAction(InputConfigDataAsset, ISGameplayTag::InputTag_Run, ETriggerEvent::Completed, this, &AISCharacter::GASInputReleased);
 	}
 }
 

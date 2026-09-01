@@ -1,3 +1,8 @@
+---
+name: UnrealCpp
+description: Use this skill whenever writing, modifying, reviewing, or refactoring C++ code in this Unreal Engine project. Covers UCLASS/UPROPERTY/UFUNCTION macro rules, header/include conventions, naming conventions, smart pointer & memory management (GC safety), and Epic Games coding standards.
+---
+
 # Unreal Engine C++ Development Skills & Conventions
 
 This guide defines the mandatory rules and guidelines that Claude must follow when writing, modifying, and refactoring C++ code for this Unreal Engine project.
