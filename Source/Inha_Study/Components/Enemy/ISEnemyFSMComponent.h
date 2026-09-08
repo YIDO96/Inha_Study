@@ -47,6 +47,8 @@ public:
 
 	void ApplyDamage(float InDamageAmount);
 
+	bool GetRandomPositionInNavMesh(FVector centerLocation, float radius, FVector& dest);
+
 private:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = FSM, meta = (AllowPrivateAccess = "true"))
 	EEnemyState CurrentState = EEnemyState::Idle;
@@ -56,6 +58,14 @@ private:
 	class AISEnemy* OwnerEnemy;
 	UPROPERTY(VisibleAnywhere, Category = FSM)
 	class AISCharacter* TargetCharacter;
+
+	UPROPERTY()
+	TObjectPtr<class UISEnemyAnimInstance> EnemyAnimInstance;
+
+	UPROPERTY()
+	TObjectPtr<class AAIController> AIController;
+
+	FVector RandomPos;
 
 	UPROPERTY(EditAnywhere, Category = FSM)
 	float MaxHealth = 100.f;
@@ -79,8 +89,11 @@ private:
 	float AttackRange = 150.f;
 
 	UPROPERTY(EditAnywhere, Category = FSM)
-	float ATtackDelayTime = 2.f;
+	float AttackDelayTime = 2.f;
 
 	UPROPERTY(EditAnywhere, Category = FSM)
 	float DamageDelayTime = 2.f;
+
+	UPROPERTY(EditAnywhere, Category = FSM)
+	float WanderDelayTime = 2.f;
 };

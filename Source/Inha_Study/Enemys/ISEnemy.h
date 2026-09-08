@@ -29,7 +29,7 @@ public:
 	virtual float TakeDamage(float DamageAmount, struct FDamageEvent const& DamageEvent, class AController* EventInstigator, AActor* DamageCauser) override;
 
 public:
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = Component)
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Component)
 	class UISEnemyFSMComponent* EnemyFSMComponent;
 
 };

@@ -18,6 +18,12 @@ AISEnemy::AISEnemy()
 	}
 
 	EnemyFSMComponent = CreateDefaultSubobject<UISEnemyFSMComponent>(TEXT("EnemyFSMComponent"));
+
+	ConstructorHelpers::FClassFinder<UAnimInstance> AnimInstance(TEXT("AnimBlueprint'/Game/Enemy/ABP_EnemyAnim.ABP_EnemyAnim_C'"));
+	if (AnimInstance.Succeeded())
+	{
+		GetMesh()->SetAnimInstanceClass(AnimInstance.Class);
+	}
 }
 
 // Called when the game starts or when spawned
@@ -25,6 +31,13 @@ void AISEnemy::BeginPlay()
 {
 	Super::BeginPlay();
 	
+
+	TWeakObjectPtr<AISEnemy> WeakEnemy = this;
+
+
+	if (!WeakEnemy.IsValid()) return;
+
+
 }
 
 // Called every frame

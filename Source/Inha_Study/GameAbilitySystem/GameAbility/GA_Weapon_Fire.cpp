@@ -6,6 +6,7 @@
 
 #include "ISCharacter.h"
 #include "ISWeaponComponent.h"
+#include "ISPlayerAnimInstance.h"
 
 
 UGA_Weapon_Fire::UGA_Weapon_Fire()
@@ -27,6 +28,8 @@ void UGA_Weapon_Fire::ActivateAbility(const FGameplayAbilitySpecHandle Handle, c
 	{
 		if (UISWeaponComponent* WeaponComp = Character->GetWeaponComponent())
 		{
+			auto anim = Cast<UISPlayerAnimInstance>(Character->GetMesh()->GetAnimInstance());
+			anim->PlayAttackMontage();
 			WeaponComp->Attack();
 		}
 	}

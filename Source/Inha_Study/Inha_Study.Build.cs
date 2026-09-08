@@ -14,6 +14,7 @@ public class Inha_Study : ModuleRules
 			"CoreUObject",
 			"Engine",
 			"InputCore", "EnhancedInput",
+            "NavigationSystem", "AIModule",
             "GameplayAbilities","GameplayTasks","GameplayTags"});
 
 		PrivateDependencyModuleNames.AddRange(new string[] {  });
@@ -33,6 +34,9 @@ public class Inha_Study : ModuleRules
             Path.Combine(ModuleDirectory, "DataAssets/Input"),
 
             Path.Combine(ModuleDirectory, "Interfaces"),
+
+            Path.Combine(ModuleDirectory, "Animation"),
+            Path.Combine(ModuleDirectory, "Animation/Enemy"),
 
             Path.Combine(ModuleDirectory, "Components"),
             Path.Combine(ModuleDirectory, "Components"),
